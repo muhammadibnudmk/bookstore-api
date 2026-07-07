@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+tests/
+*_test.go
+*.exe
+*.test
+bookstore-api
+Dockerfile
+.dockerignore
+AGENTS.md
+docker-compose.yml

@@ -1,19 +1,20 @@
 package routes
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
+	_ "github.com/muhammadibnudmk/bookstore-api/docs" // generated Swagger spec
 	"github.com/muhammadibnudmk/bookstore-api/handlers"
 	"github.com/muhammadibnudmk/bookstore-api/middleware"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 	"gorm.io/gorm"
 )
 
 // SetupRoutes registers all application routes on the given Gin engine.
 func SetupRoutes(router *gin.Engine, db *gorm.DB) {
-	router.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "ok"})
-	})
+	// health + swagger UI
+	router.GET("/health", handlers.Health)
+	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	bookHandler := handlers.NewBookHandler(db)
 	authHandler := handlers.NewAuthHandler(db)

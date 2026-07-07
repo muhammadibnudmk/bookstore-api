@@ -41,19 +41,31 @@ func NewAuthHandler(db *gorm.DB) *AuthHandler {
 	}
 }
 
+// registerInput is the request body for user registration.
 type registerInput struct {
 	Name     string `json:"name" binding:"required"`
 	Email    string `json:"email" binding:"required,email"`
 	Password string `json:"password" binding:"required"`
 }
 
+// loginInput is the request body for user login.
 type loginInput struct {
 	Email    string `json:"email" binding:"required,email"`
 	Password string `json:"password" binding:"required"`
 }
 
-// Register validates input, ensures the email is unique, hashes the
-// password, creates the user, and returns 201 with the user data.
+// Register godoc
+// @Summary      Register a new user
+// @Description  Creates a new user account and returns the user data (no password).
+// @Tags         auth
+// @Accept       json
+// @Produce      json
+// @Param        input body registerInput true "Registration payload"
+// @Success      201 {object} UserDataResponse
+// @Failure      400 {object} ErrorResponse "validation error"
+// @Failure      409 {object} ErrorResponse "email already registered"
+// @Failure      500 {object} ErrorResponse
+// @Router       /api/v1/register [post]
 func (h *AuthHandler) Register(c *gin.Context) {
 	var input registerInput
 	if err := c.ShouldBindJSON(&input); err != nil {
@@ -93,7 +105,18 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"data": user})
 }
 
-// Login validates credentials and returns a signed JWT on success.
+// Login godoc
+// @Summary      Log in
+// @Description  Authenticates a user and returns a signed JWT.
+// @Tags         auth
+// @Accept       json
+// @Produce      json
+// @Param        input body loginInput true "Login payload"
+// @Success      200 {object} TokenResponse
+// @Failure      400 {object} ErrorResponse "validation error"
+// @Failure      401 {object} ErrorResponse "invalid email or password"
+// @Failure      500 {object} ErrorResponse
+// @Router       /api/v1/login [post]
 func (h *AuthHandler) Login(c *gin.Context) {
 	var input loginInput
 	if err := c.ShouldBindJSON(&input); err != nil {

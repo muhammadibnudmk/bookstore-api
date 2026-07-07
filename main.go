@@ -1,3 +1,15 @@
+// @title           Bookstore REST API
+// @version         1.0
+// @description     REST API for bookstore management with JWT authentication.
+// @host            localhost:8080
+// @BasePath        /
+// @schemes         http
+// @license.name    MIT
+// @license.url     https://opensource.org/license/mit
+// @securityDefinitions.apikey BearerAuth
+// @in   header
+// @name Authorization
+// @description "Type 'Bearer {token}' (without quotes)."
 package main
 
 import (

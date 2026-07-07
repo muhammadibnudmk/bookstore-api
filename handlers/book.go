@@ -20,6 +20,7 @@ func NewBookHandler(db *gorm.DB) *BookHandler {
 	return &BookHandler{db: db}
 }
 
+// createBookInput is the request body for creating a book.
 type createBookInput struct {
 	Title       string   `json:"title" binding:"required"`
 	Author      string   `json:"author" binding:"required"`
@@ -29,6 +30,7 @@ type createBookInput struct {
 	Description string   `json:"description"`
 }
 
+// updateBookInput is the request body for partially updating a book.
 type updateBookInput struct {
 	Title       string  `json:"title"`
 	Author      string  `json:"author"`
@@ -48,8 +50,18 @@ func parseID(c *gin.Context) (uint, bool) {
 	return uint(id), true
 }
 
-// GetBooks returns a paginated list of books.
-// Query params: ?page=1&limit=10 (defaults: page=1, limit=10).
+// GetBooks godoc
+// @Summary      List books
+// @Description  Returns a paginated list of books.
+// @Tags         books
+// @Accept       json
+// @Produce      json
+// @Param        page   query int false "Page number" default(1) minimum(1)
+// @Param        limit  query int false "Page size"  default(10) minimum(1)
+// @Success      200 {object} BooksListResponse
+// @Failure      400 {object} ErrorResponse "invalid pagination"
+// @Failure      500 {object} ErrorResponse
+// @Router       /api/v1/books [get]
 func (h *BookHandler) GetBooks(c *gin.Context) {
 	page, err := strconv.Atoi(c.DefaultQuery("page", "1"))
 	if err != nil || page < 1 {
@@ -81,7 +93,18 @@ func (h *BookHandler) GetBooks(c *gin.Context) {
 	})
 }
 
-// GetBook returns a single book by ID.
+// GetBook godoc
+// @Summary      Get a book
+// @Description  Returns a single book by ID.
+// @Tags         books
+// @Accept       json
+// @Produce      json
+// @Param        id path int true "Book ID"
+// @Success      200 {object} BookDataResponse
+// @Failure      400 {object} ErrorResponse "invalid id"
+// @Failure      404 {object} ErrorResponse "book not found"
+// @Failure      500 {object} ErrorResponse
+// @Router       /api/v1/books/{id} [get]
 func (h *BookHandler) GetBook(c *gin.Context) {
 	id, ok := parseID(c)
 	if !ok {
@@ -102,7 +125,20 @@ func (h *BookHandler) GetBook(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": book})
 }
 
-// CreateBook validates required fields and creates a new book.
+// CreateBook godoc
+// @Summary      Create a book
+// @Description  Creates a new book (requires authentication).
+// @Tags         books
+// @Accept       json
+// @Produce      json
+// @Param        input body createBookInput true "Book to create"
+// @Success      201 {object} BookDataResponse
+// @Failure      400 {object} ErrorResponse "validation error"
+// @Failure      401 {object} ErrorResponse "unauthorized"
+// @Failure      409 {object} ErrorResponse "ISBN already exists"
+// @Failure      500 {object} ErrorResponse
+// @Security     BearerAuth
+// @Router       /api/v1/books [post]
 func (h *BookHandler) CreateBook(c *gin.Context) {
 	var input createBookInput
 	if err := c.ShouldBindJSON(&input); err != nil {
@@ -131,7 +167,22 @@ func (h *BookHandler) CreateBook(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"data": book})
 }
 
-// UpdateBook partially updates a book by ID (only non-zero fields are applied).
+// UpdateBook godoc
+// @Summary      Update a book
+// @Description  Partially updates a book by ID (requires authentication). Only non-zero fields are applied.
+// @Tags         books
+// @Accept       json
+// @Produce      json
+// @Param        id    path int             true "Book ID"
+// @Param        input body updateBookInput true "Fields to update"
+// @Success      200 {object} BookDataResponse
+// @Failure      400 {object} ErrorResponse "invalid id or body"
+// @Failure      401 {object} ErrorResponse "unauthorized"
+// @Failure      404 {object} ErrorResponse "book not found"
+// @Failure      409 {object} ErrorResponse "ISBN already exists"
+// @Failure      500 {object} ErrorResponse
+// @Security     BearerAuth
+// @Router       /api/v1/books/{id} [put]
 func (h *BookHandler) UpdateBook(c *gin.Context) {
 	id, ok := parseID(c)
 	if !ok {
@@ -167,7 +218,20 @@ func (h *BookHandler) UpdateBook(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": book})
 }
 
-// DeleteBook deletes a book by ID.
+// DeleteBook godoc
+// @Summary      Delete a book
+// @Description  Deletes a book by ID (requires authentication).
+// @Tags         books
+// @Accept       json
+// @Produce      json
+// @Param        id path int true "Book ID"
+// @Success      200 {object} MessageResponse
+// @Failure      400 {object} ErrorResponse "invalid id"
+// @Failure      401 {object} ErrorResponse "unauthorized"
+// @Failure      404 {object} ErrorResponse "book not found"
+// @Failure      500 {object} ErrorResponse
+// @Security     BearerAuth
+// @Router       /api/v1/books/{id} [delete]
 func (h *BookHandler) DeleteBook(c *gin.Context) {
 	id, ok := parseID(c)
 	if !ok {
